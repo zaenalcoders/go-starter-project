@@ -1,0 +1,50 @@
+services:
+  api:
+    build: .
+    command: ["./api"]
+    env_file: .env
+    ports:
+      - "8080:8080"
+    volumes:
+      - ./storage:/app/storage
+    depends_on:
+      - mysql
+      - redis
+
+  worker:
+    build: .
+    command: ["./worker"]
+    env_file: .env
+    volumes:
+      - ./storage:/app/storage
+    depends_on:
+      - mysql
+      - redis
+      - mailpit
+
+  mysql:
+    image: mysql:8.4
+    environment:
+      MYSQL_DATABASE: go_crud
+      MYSQL_USER: go_user
+      MYSQL_PASSWORD: secret
+      MYSQL_ROOT_PASSWORD: rootsecret
+    ports:
+      - "3306:3306"
+    volumes:
+      - mysqldata:/var/lib/mysql
+    command: --character-set-server=utf8mb4 --collation-server=utf8mb4_unicode_ci
+
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "6379:6379"
+
+  mailpit:
+    image: axllent/mailpit:latest
+    ports:
+      - "8025:8025"
+      - "1025:1025"
+
+volumes:
+  mysqldata:
